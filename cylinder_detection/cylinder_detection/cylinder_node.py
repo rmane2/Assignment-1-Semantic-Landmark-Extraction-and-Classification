@@ -21,11 +21,11 @@ class PipelineConfig:
         self.topic = '/oakd/points' 
         
         # Voxel Downsampling size
-        self.voxel_size = 0.035
+        self.voxel_size = 0.02
         
         # Passthrough/Box Filter (Min/Max XYZ)
-        self.box_min = np.array([-2.0, -0.8, 0.2]) 
-        self.box_max = np.array([ 2.0,  0.8, 2.0]) 
+        self.box_min = np.array([-1.0, -0.6, 0.2]) 
+        self.box_max = np.array([ 1.0,  0.6, 2.0]) 
 
         # Plane RANSAC
         self.floor_dist = 0.02
@@ -163,7 +163,7 @@ class CylinderPipeline:
     # -------------------------------
     # Plane RANSAC (Floor/Ceiling)
     # -------------------------------
-    def find_plane_ransac(self, pts, iters=500):
+    def find_plane_ransac(self, pts, iters=100):
         best_inliers = []
         best_plane = None
 
@@ -219,7 +219,7 @@ class CylinderPipeline:
     # -------------------------------
     # Cylinder RANSAC
     # -------------------------------
-    def find_single_cylinder(self, pts, normals, iters=10000):
+    def find_single_cylinder(self, pts, normals, iters=300):
         best_model = None
         best_inliers = []
 
@@ -232,7 +232,7 @@ class CylinderPipeline:
 
             vecs = pts - pts[i]
             dists = np.linalg.norm(np.cross(vecs, axis), axis=1)
-            inliers = np.where(np.abs(dists - self.cfg.cyl_radius) < 0.01)[0]
+            inliers = np.where(np.abs(dists - self.cfg.cyl_radius) < 0.008)[0]
 
             if len(inliers) > len(best_inliers):
                 best_inliers = inliers
